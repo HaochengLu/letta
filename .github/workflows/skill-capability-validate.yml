@@ -1,0 +1,37 @@
+name: Skill capability spec
+
+on:
+  pull_request:
+    paths:
+      - ".skills/**"
+      - "docs/spec/**"
+      - "letta/skill_capability_discovery.py"
+      - "tests/test_skill_capability_spec.py"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/skill-capability-validate.yml"
+  push:
+    branches: [main]
+    paths:
+      - ".skills/**"
+      - "docs/spec/**"
+      - "letta/skill_capability_discovery.py"
+      - "tests/test_skill_capability_spec.py"
+      - "pyproject.toml"
+      - "uv.lock"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+
+      - name: Sync dev deps
+        run: uv sync --no-install-project --extra dev
+
+      # Isolated from tests/conftest.py (DB/server fixtures); only needs dev + jsonschema.
+      - name: Run skill capability tests
+        run: uv run pytest tests/test_skill_capability_spec.py -q --noconftest

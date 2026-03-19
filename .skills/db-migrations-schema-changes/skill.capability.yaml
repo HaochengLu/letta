@@ -1,0 +1,31 @@
+# Machine-readable workflow for this skill (see docs/spec/skill-capability-v1.md).
+# Letta Server does not execute entrypoint.path; agents use tools + this contract to plan.
+
+$schema: ../../../docs/spec/schemas/skill-capability-v1.schema.json
+kind: capability
+name: db-migrations-schema-changes
+version: 1
+summary: >-
+  Verified Alembic workflow for letta-cloud apps/core using uv, just ready, and LETTA_PG_URI for Postgres.
+entrypoint:
+  type: shell
+  path: uv run alembic upgrade head
+  working_directory: repository_root
+inputs:
+  - name: database_backend
+    type: string
+    required: false
+    description: sqlite or postgres; affects LETTA_PG_URI usage.
+  - name: LETTA_PG_URI
+    type: string
+    required: false
+    description: >-
+      Postgres URL when targeting Postgres (e.g. postgresql+pg8000://postgres:postgres@localhost:5432/letta-core).
+outputs:
+  - name: alembic_version
+    type: string
+    description: Current DB revision after upgrade (observed from command output / DB).
+preconditions:
+  - Working copy includes target app tree (e.g. letta-cloud apps/core with alembic/).
+  - For Postgres targets, database reachable and LETTA_PG_URI set if required by project docs.
+  - Dependencies installed per project (e.g. just ready, uv).

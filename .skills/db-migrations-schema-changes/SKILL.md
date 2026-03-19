@@ -4,6 +4,7 @@ description: >-
   Workflows and commands for managing Alembic database migrations and schema changes
   in the letta-cloud core app, including using uv, just, LETTA_PG_URI, and
   switching between SQLite and Postgres.
+letta_capability_ref: skill.capability.yaml
 ---
 
 # DB migrations and schema changes (letta-cloud core)

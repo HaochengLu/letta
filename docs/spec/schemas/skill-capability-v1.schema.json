@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://letta.ai/schemas/skill-capability-v1.json",
+  "title": "Letta skill capability (v1)",
+  "description": "Optional sidecar metadata for a skill directory: machine-readable workflow contract. Does not imply server-side execution.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "name", "summary", "entrypoint"],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "URI of this or a compatible JSON Schema (editor/CI tooling)."
+    },
+    "kind": {
+      "const": "capability",
+      "description": "Document type discriminator."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Stable id for this capability (often matches the skill folder name)."
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Monotonic document version for breaking changes."
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "description": "One-line description of the verified workflow."
+    },
+    "entrypoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "path"],
+      "properties": {
+        "type": {
+          "enum": ["shell"],
+          "description": "Execution class; v1 only describes shell-style entrypoints."
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Command or script path as a single string for the agent shell (not auto-run by Letta Server)."
+        },
+        "working_directory": {
+          "enum": ["repository_root", "skill_directory"],
+          "default": "repository_root",
+          "description": "Base path for interpreting relative paths in documentation and tooling."
+        }
+      }
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "type"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "description": "JSON-Schema-style type name (e.g. string, boolean)."
+          },
+          "required": { "type": "boolean" },
+          "description": { "type": "string" }
+        }
+      }
+    },
+    "outputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "type"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "type": { "type": "string", "minLength": 1 },
+          "description": { "type": "string" }
+        }
+      }
+    },
+    "preconditions": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    }
+  }
+}
